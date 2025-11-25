@@ -1,21 +1,14 @@
 [
-    {
-      "name": "Aromanza",
-      "description": "Marca lider en productos---."
-          },
-    {
-      "name": "Sagrada Madre",
-      "description": "Marca lider en productos xxx---."
-      
-    },
-    {
-      "name": "Bangladesh",
-      "description": "Marca lider en productos---xx."
-      
-    },
-    {
-      "name": "Garden Fresh",
-      "description": "Marca lider en productos---xyx."
-     }
-  ]
-  
+  {
+    "name": "AROMANZA",
+    "description": "Marca líder en productos de aromaterapia."
+  },
+  {
+    "name": "SAGRADA MADRE",
+    "description": "Marca premium de productos naturales."
+  },
+  {
+    "name": "GARDEN FRESH",
+    "description": "Fragancias frescas y modernas."
+  }
+]

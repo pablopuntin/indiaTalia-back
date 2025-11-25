@@ -12,48 +12,49 @@ import { UpdateProductsBaseDto } from './dto/update-products-base.dto';
 export class ProductsBaseController {
   constructor(private readonly productsBaseService: ProductsBaseService) {}
 
-  @AuthSwagger()
-     @UseGuards(AuthGuard('jwt'), RolesGuard)
-     @Roles('superadmin,', 'admin')
+  // @AuthSwagger()
+  //    @UseGuards(AuthGuard('jwt'), RolesGuard)
+  //    @Roles('superadmin,', 'admin')
      @ApiOperation({ summary: 'Crear nuevos productos' })
    @Post()
    create(@Body() createProductsBaseDto: CreateProductsBaseDto) {
      return this.productsBaseService.create(createProductsBaseDto);
    }
  
-    @AuthSwagger()
-     @UseGuards(AuthGuard('jwt'), RolesGuard)
-     @Roles('superadmin', 'admin')
+    // @AuthSwagger()
+    //  @UseGuards(AuthGuard('jwt'), RolesGuard)
+    //  @Roles('superadmin', 'admin')
      @ApiOperation({ summary: 'Mostrar todos los productos' })
    @Get()
    findAll() {
      return this.productsBaseService.findAll();
    }
  
-    @AuthSwagger()
-     @UseGuards(AuthGuard('jwt'), RolesGuard)
-     @Roles('superadmin', 'admin')
+    // @AuthSwagger()
+    //  @UseGuards(AuthGuard('jwt'), RolesGuard)
+    //  @Roles('superadmin', 'admin')
      @ApiOperation({ summary: 'Mostrar productos por id' })
    @Get(':id')
    findOne(@Param('id', ParseUUIDPipe) id: string) {
-     return this.productsBaseService.findOne(+id);
+     return this.productsBaseService.findOne(id);
    }
  
-    @AuthSwagger()
-     @UseGuards(AuthGuard('jwt'), RolesGuard)
-     @Roles('superadmin', 'admin')
+    // @AuthSwagger()
+    //  @UseGuards(AuthGuard('jwt'), RolesGuard)
+    //  @Roles('superadmin', 'admin')
      @ApiOperation({ summary: 'modificar productos' })
    @Patch(':id')
    update(@Param('id', ParseUUIDPipe) id: string, @Body() updateProductsBaseDto: UpdateProductsBaseDto) {
      return this.productsBaseService.update(id, updateProductsBaseDto);
    }
  
-   @AuthSwagger()
-   @UseGuards(AuthGuard('jwt'), RolesGuard)
-   @Roles('superadmin')
-   @ApiOperation({ summary: 'eliminar productos' })
-   @Delete(':id')
-   remove(@Param('id', ParseUUIDPipe) id: string) {
-     return this.productsBaseService.remove(id);
-   }
+  //  @AuthSwagger()
+  //  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  //  @Roles('superadmin')
+  @ApiOperation({ summary: 'Desactivar un producto base (borrado lógico)' })
+@Delete(':id')
+deactivate(@Param('id', ParseUUIDPipe) id: string) {
+  return this.productsBaseService.deactivate(id);
+}
+
 }

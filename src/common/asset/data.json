@@ -1,47 +1,22 @@
 [
-    {
-      "name": "SAHUMERIOS",
-      "description": "Un incienso con estructura, que expresa un aroma elevado y fragancias icónicas, en su más pura expresión."
-          },
-    {
-      "name": "DEFUMACION",
-      "description": " bombitas de defumación en bolsita"
-      
-    },
-    {
-      "name": "PORTASAHUMERIOS",
-      "description": "Practicos portasahumerios"
-      
-    },
-    {
-      "name": "PORTAVELAS",
-      "description": "Practicos portavelas"
-      
-    },
-    {
-      "name": "FUENTES O CASCADAS DE HUMO",
-      "description": "FUENTES O CASCADAS DE HUMO"
-      
-    },
-    {
-      "name": "LÁMPARAS DE SAL/ SAL/ FOQUITOS",
-      "description": "LÁMPARAS DE SAL/ SAL/ FOQUITOS"
-      
-    },
-    {
-      "name": "SAHUMADORES PARA BOMBITAS O PASTILLAS",
-      "description": "SAHUMADORES PARA BOMBITAS O PASTILLAS"
-      
-    },
-    {
-      "name": "HORNILLOS",
-      "description": "HORNILLOS"
-      
-    },
-    {
-      "name": "IMÁGENES/ADORNOS/FIGURAS",
-      "description": "IMÁGENES/ADORNOS/FIGURAS"
-      
-    }    
-  ]
-  
+  {
+    "name": "SAHUMERIOS",
+    "description": "Un incienso con estructura, que expresa un aroma elevado y fragancias icónicas."
+  },
+  {
+    "name": "DEFUMACION",
+    "description": "Bombitas de defumación en bolsita"
+  },
+  {
+    "name": "PORTASAHUMERIOS",
+    "description": "Prácticos portasahumerios"
+  },
+  {
+    "name": "PORTAVELAS",
+    "description": "Prácticos portavelas"
+  },
+  {
+    "name": "HORNILLOS",
+    "description": "Hornos y quemadores de esencias"
+  }
+]

@@ -76,31 +76,82 @@ async update(id: string, updateUserDto: any) {
   return this.findOne(id);
 }
 
-// async remove(id: string) {
-//   const user = await this.findOne(id);
-//   if (!user) throw new Error('User not found');
-//   return this.userRepository.remove(user);
-// }
 
 //refactor soft deleted y solo uno puede eliminar su user
-async remove(id: string, currentUser: User) {
+// async remove(id: string, currentUser: User) {
+//   const user = await this.userRepository.findOne({
+//     where: { id },
+//     withDeleted: false,
+//   });
+
+//   if (!user) {
+//     throw new BadRequestException('User not found');
+//   }
+
+//   const hasRole = (u: User, role: string) =>
+//     u.roles.some(r => r.name === role);
+
+//   const isSelf = currentUser.id === user.id;
+
+//   const targetIsSuperadmin = hasRole(user, 'superadmin');
+//   const targetIsAdmin = hasRole(user, 'admin');
+
+//   const currentIsSuperadmin = hasRole(currentUser, 'superadmin');
+//   const currentIsAdmin = hasRole(currentUser, 'admin');
+
+//   // 🚫 1. Nadie puede eliminar a un superadmin
+//   if (targetIsSuperadmin) {
+//     throw new BadRequestException('Superadmins cannot be deleted');
+//   }
+
+//   // ✔️ 2. Un superadmin puede eliminar a cualquiera (excepto superadmin, ya bloqueado arriba)
+//   if (currentIsSuperadmin) {
+//     await this.userRepository.softDelete(id);
+//     return { message: 'User deleted by superadmin', id };
+//   }
+
+//   // ✔️ 3. Un usuario puede eliminarse a sí mismo
+//   if (isSelf) {
+//     await this.userRepository.softDelete(id);
+//     return { message: 'User deleted itself', id };
+//   }
+
+//   // ✔️ 4. Admin puede eliminar usuarios normales
+//   if (currentIsAdmin && !targetIsAdmin) {
+//     await this.userRepository.softDelete(id);
+//     return { message: 'User deleted by admin', id };
+//    }
+
+//   // 🚫 5. Todo lo demás prohibido
+//   throw new BadRequestException('Not allowed to delete this user');
+// }
+
+async remove(id: string, currentUser: any) {
   const user = await this.userRepository.findOne({
     where: { id },
     withDeleted: false,
+    relations: ['roles'],
   });
 
   if (!user) {
     throw new BadRequestException('User not found');
   }
 
-  const hasRole = (u: User, role: string) =>
-    u.roles.some(r => r.name === role);
+  // Helper que soporta roles como strings O como objetos
+  const hasRole = (u: any, role: string) =>
+    u.roles?.some((r: any) =>
+      typeof r === 'string'
+        ? r === role
+        : r.name === role
+    );
 
   const isSelf = currentUser.id === user.id;
 
+  // Roles del usuario a eliminar
   const targetIsSuperadmin = hasRole(user, 'superadmin');
   const targetIsAdmin = hasRole(user, 'admin');
 
+  // Roles del usuario logueado
   const currentIsSuperadmin = hasRole(currentUser, 'superadmin');
   const currentIsAdmin = hasRole(currentUser, 'admin');
 
@@ -109,8 +160,9 @@ async remove(id: string, currentUser: User) {
     throw new BadRequestException('Superadmins cannot be deleted');
   }
 
-  // ✔️ 2. Un superadmin puede eliminar a cualquiera (excepto superadmin, ya bloqueado arriba)
+  // ✔️ 2. Superadmin puede eliminar a cualquiera (menos superadmin)
   if (currentIsSuperadmin) {
+    await this.userRepository.update(id, { isActive: false });
     await this.userRepository.softDelete(id);
     return { message: 'User deleted by superadmin', id };
   }
@@ -121,15 +173,16 @@ async remove(id: string, currentUser: User) {
     return { message: 'User deleted itself', id };
   }
 
-  // ✔️ 4. Admin puede eliminar usuarios normales
-  // if (currentIsAdmin && !targetIsAdmin) {
-  //   await this.userRepository.softDelete(id);
-  //   return { message: 'User deleted by admin', id };
-  // }
+  // ✔️ 4. Admin puede eliminar usuarios normales (que NO sean admin)
+  if (currentIsAdmin && !targetIsAdmin) {
+    await this.userRepository.softDelete(id);
+    return { message: 'User deleted by admin', id };
+  }
 
-  // 🚫 5. Todo lo demás prohibido
+  // ❌ 5. Todo lo demás prohibido
   throw new BadRequestException('Not allowed to delete this user');
 }
+
 
 
 async makeAdmin(id: string) {
@@ -160,7 +213,7 @@ async makeAdmin(id: string) {
     }
 
     // Agregar el rol admin
-    user.roles.push(adminRole);
+   user.roles = [adminRole];
     const updatedUser = await this.userRepository.save(user);
 
     // Remover password antes de devolver

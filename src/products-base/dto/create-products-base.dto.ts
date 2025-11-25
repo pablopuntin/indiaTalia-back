@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsUrl } from 'class-validator';
+import { IsString, IsOptional, IsUrl, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateProductsBaseDto {
@@ -26,6 +26,15 @@ export class CreateProductsBaseDto {
     })
   @IsOptional()
   @IsUrl()
-  imgURL: string;
+  imgURL?: string;
+
+   // 💥 ESTO es lo importante
+  @ApiProperty({
+    description: 'ID de la marca a la que pertenece este producto base',
+    example: 'uuid-de-la-marca',
+  })
+  @IsUUID()
+  brandId: string;
 }
+
 

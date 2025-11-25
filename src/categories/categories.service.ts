@@ -37,24 +37,51 @@ export class CategoriesService {
 
 
 
-  async findAll() {
-    const categories = await this.categoryRepository.find();
+  // async findAll() {
+  //   const categories = await this.categoryRepository.find();
 
-     return categories.map(cat => ({
+  //    return categories.map(cat => ({
+  //   id: cat.id,
+  //   name: cat.name,
+  //   description: cat.description,
+  // }));
+  // }
+
+  //refactor, findall solo muestra pos activos
+  async findAll() {
+  const categories = await this.categoryRepository.find({
+    where: { isActive: true },
+  });
+
+  return categories.map(cat => ({
     id: cat.id,
     name: cat.name,
     description: cat.description,
   }));
-  }
+}
 
- async findOne(id: string) {
-    const variant = await this.categoryRepository.findOne({
-      where: { id },
-      relations: ["productBase", "supplierProducts"],
-    });
-    if (!variant) throw new NotFoundException("Variante no encontrada");
-    return variant;
-  }
+
+//  async findOne(id: string) {
+//     const variant = await this.categoryRepository.findOne({
+//       where: { id },
+//       relations: ["productBase", "supplierProducts"],
+//     });
+//     if (!variant) throw new NotFoundException("Variante no encontrada");
+//     return variant;
+//   }
+
+//refactor
+async findOne(id: string) {
+  const category = await this.categoryRepository.findOne({
+    where: { id },
+    relations: ["brands"],
+  });
+
+  if (!category) throw new NotFoundException("Categoría no encontrada");
+
+  return category;
+}
+
 
    async update(id: string, updateCategoryDto: UpdateCategoryDto) {
    const category = await this.categoryRepository.findOne({where: {id}});
@@ -116,5 +143,72 @@ async remove(id: string) {
   return { message: `Categoría "${category.name}" desactivada correctamente.` };
 }
 
+async findInactive() {
+  const categories = await this.categoryRepository.find({
+    where: { isActive: false },
+  });
+
+  return categories.map(cat => ({
+    id: cat.id,
+    name: cat.name,
+    description: cat.description,
+    imgURL: cat.imgURL,
+  }));
+}
+
+async restore(id: string) {
+  const category = await this.categoryRepository.findOne({ where: { id } });
+  if (!category) throw new NotFoundException('Categoría no encontrada');
+
+  if (category.isActive) {
+    throw new BadRequestException('La categoría ya está activa');
+  }
+
+  category.isActive = true;
+  await this.categoryRepository.save(category);
+
+  // También podrías considerar reactivar marcas y productos relacionados,
+  // si eso tiene sentido para tu lógica de negocio.
+
+  return { message: `Categoría "${category.name}" restaurada correctamente.` };
+}
+
+
+//refactor
+async findBrandsWithProducts(categoryId: string) {
+  const category = await this.categoryRepository.findOne({
+    where: { id: categoryId, isActive: true },
+    relations: [
+      'brands',
+      'brands.productsBase',
+      'brands.productsBase.variants'
+    ],
+  });
+
+  if (!category) {
+    throw new NotFoundException('Categoría no encontrada');
+  }
+
+  return category.brands
+    .filter(b => b.isActive)
+    .map(brand => ({
+      id: brand.id,
+      name: brand.name,
+      imgURL: brand.imgURL,
+      productsBase: brand.productsBase
+        ?.filter(pb => pb.isActive)
+        .map(pb => ({
+          id: pb.id,
+          name: pb.name,
+          description: pb.description,
+          variants: pb.variants?.filter(v => v.isActive) ?? []
+        })) ?? []
+    }));
+}
+
+
 
 }
+
+
+
