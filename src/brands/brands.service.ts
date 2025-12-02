@@ -227,4 +227,17 @@ category = categoryFound;
   return brand;
 }
 
+//metodo para obtener productosbase asociados a brand
+async findProductsBaseByBrand(brandId: string) {
+  const brand = await this.brandRepo.findOne({
+    where: { id: brandId, isActive: true },
+    relations: ['productsBase'],
+  });
+
+  if (!brand) throw new NotFoundException('Marca no encontrada');
+
+  return brand.productsBase.filter(pb => pb.isActive);
+}
+
+
 }

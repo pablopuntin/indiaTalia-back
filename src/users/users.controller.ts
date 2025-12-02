@@ -83,7 +83,7 @@ remove(
 //hacer admin
    @AuthSwagger()
 @UseGuards(AuthGuard('jwt'))
-@Roles('superadmin', 'admin', 'user')
+@Roles('superadmin')
 @ApiOperation({ summary: 'Dar rol de administrador a un usuario' })
 @Put(':id/makeAdmin')
 makeAdmin(@Param('id', ParseUUIDPipe) id: string) {

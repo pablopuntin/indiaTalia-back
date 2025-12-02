@@ -57,4 +57,12 @@ deactivate(@Param('id', ParseUUIDPipe) id: string) {
   return this.productsBaseService.deactivate(id);
 }
 
+//endpoint para obtener variantes asociados a un productbase
+@Get(':id/variants')
+@ApiOperation({ summary: 'Obtener variantes de un producto base' })
+findVariants(@Param('id', ParseUUIDPipe) id: string) {
+  return this.productsBaseService.findVariantsByProductBase(id);
+}
+
+
 }

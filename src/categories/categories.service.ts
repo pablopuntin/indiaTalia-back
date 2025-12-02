@@ -175,36 +175,50 @@ async restore(id: string) {
 
 
 //refactor
-async findBrandsWithProducts(categoryId: string) {
+// async findBrandsWithProducts(categoryId: string) {
+//   const category = await this.categoryRepository.findOne({
+//     where: { id: categoryId, isActive: true },
+//     relations: [
+//       'brands',
+//       'brands.productsBase',
+//       'brands.productsBase.variants'
+//     ],
+//   });
+
+//   if (!category) {
+//     throw new NotFoundException('Categoría no encontrada');
+//   }
+
+//   return category.brands
+//     .filter(b => b.isActive)
+//     .map(brand => ({
+//       id: brand.id,
+//       name: brand.name,
+//       imgURL: brand.imgURL,
+//       productsBase: brand.productsBase
+//         ?.filter(pb => pb.isActive)
+//         .map(pb => ({
+//           id: pb.id,
+//           name: pb.name,
+//           description: pb.description,
+//           variants: pb.variants?.filter(v => v.isActive) ?? []
+//         })) ?? []
+//     }));
+// }
+
+async findBrandsByCategory(categoryId: string) {
   const category = await this.categoryRepository.findOne({
     where: { id: categoryId, isActive: true },
-    relations: [
-      'brands',
-      'brands.productsBase',
-      'brands.productsBase.variants'
-    ],
+    relations: ['brands'],
   });
 
   if (!category) {
     throw new NotFoundException('Categoría no encontrada');
   }
 
-  return category.brands
-    .filter(b => b.isActive)
-    .map(brand => ({
-      id: brand.id,
-      name: brand.name,
-      imgURL: brand.imgURL,
-      productsBase: brand.productsBase
-        ?.filter(pb => pb.isActive)
-        .map(pb => ({
-          id: pb.id,
-          name: pb.name,
-          description: pb.description,
-          variants: pb.variants?.filter(v => v.isActive) ?? []
-        })) ?? []
-    }));
+  return category.brands.filter(b => b.isActive);
 }
+
 
 
 

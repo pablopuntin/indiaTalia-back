@@ -5,6 +5,7 @@ import { CashController } from './cash.controller';
 import { CashRegister } from './entities/cash-register.entity';
 import { CashMovement } from './entities/cash-movement.entity';
 
+
 @Module({
   imports: [TypeOrmModule.forFeature([CashRegister, CashMovement])],
   controllers: [CashController],

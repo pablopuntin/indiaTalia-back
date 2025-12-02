@@ -145,4 +145,19 @@ export class ProductsBaseService {
 
     return { message: 'Product base and variants deactivated', id };
   }
+
+  //metodo para obtener una variante asociado a un productbase
+  async findVariantsByProductBase(productBaseId: string) {
+  const productBase = await this.productsBaseRepository.findOne({
+    where: { id: productBaseId, isActive: true },
+    relations: ['variants'],
+  });
+
+  if (!productBase) {
+    throw new NotFoundException('Producto base no encontrado');
+  }
+
+  return productBase.variants.filter(v => v.isActive);
+}
+
 }

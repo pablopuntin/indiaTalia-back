@@ -9,6 +9,8 @@ import { StockService } from 'src/stock/stock.service';
 import { StockMovementType } from 'src/stock/entities/stock.entity';
 import { ProductVariant } from 'src/products-variants/entities/products-variant.entity';
 import { User } from 'src/users/entities/user.entity';
+import { CashService } from 'src/cash/cash.service';
+import { CashMovementType } from 'src/cash/entities/cash-movement.entity';
 
 @Injectable()
 export class OrdersService {
@@ -22,53 +24,117 @@ export class OrdersService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
     private readonly stockService: StockService,
+    private readonly cashService: CashService,
   ) {}
 
+  // async create(dto: CreateOrderDto) {
+  //   const user = await this.userRepo.findOne({ where: { id: dto.userId } });
+  //   if (!user) throw new NotFoundException(`User ${dto.userId} not found`);
+
+  //   const items: OrderItem[] = [];
+  //   let total = 0;
+
+  //   for (const item of dto.items) {
+  //     const variant = await this.variantRepo.findOne({ where: { id: item.variantId } });
+  //     if (!variant) throw new NotFoundException(`Variant ${item.variantId} not found`);
+
+  //     if (variant.stock < item.quantity) {
+  //       throw new BadRequestException(`Not enough stock for ${variant.name}`);
+  //     }
+
+  //     const subtotal = item.price * item.quantity;
+  //     total += subtotal;
+
+  //     // Registrar salida de stock
+  //     await this.stockService.create({
+  //       type: StockMovementType.EXIT,
+  //       variantId: variant.id,
+  //       userId: user.id,
+  //       quantity: item.quantity,
+  //       reason: 'Venta',
+  //     });
+
+  //     const orderItem = this.itemRepo.create({
+  //       variant,
+  //       quantity: item.quantity,
+  //       price: item.price,
+  //       subtotal,
+  //     });
+  //     items.push(orderItem);
+  //   }
+
+  //   const order = this.orderRepo.create({
+  //     user,
+  //     items,
+  //     total,
+  //     status: OrderStatus.PENDING,
+  //   });
+
+  //   return this.orderRepo.save(order);
+  // }
+
+  //integrado a cash
   async create(dto: CreateOrderDto) {
-    const user = await this.userRepo.findOne({ where: { id: dto.userId } });
-    if (!user) throw new NotFoundException(`User ${dto.userId} not found`);
+  const user = await this.userRepo.findOne({ where: { id: dto.userId } });
+  if (!user) throw new NotFoundException(`User ${dto.userId} not found`);
 
-    const items: OrderItem[] = [];
-    let total = 0;
+  const items: OrderItem[] = [];
+  let total = 0;
 
-    for (const item of dto.items) {
-      const variant = await this.variantRepo.findOne({ where: { id: item.variantId } });
-      if (!variant) throw new NotFoundException(`Variant ${item.variantId} not found`);
+  for (const item of dto.items) {
+    const variant = await this.variantRepo.findOne({ where: { id: item.variantId } });
+    if (!variant) throw new NotFoundException(`Variant ${item.variantId} not found`);
 
-      if (variant.stock < item.quantity) {
-        throw new BadRequestException(`Not enough stock for ${variant.name}`);
-      }
-
-      const subtotal = item.price * item.quantity;
-      total += subtotal;
-
-      // Registrar salida de stock
-      await this.stockService.create({
-        type: StockMovementType.EXIT,
-        variantId: variant.id,
-        userId: user.id,
-        quantity: item.quantity,
-        reason: 'Venta',
-      });
-
-      const orderItem = this.itemRepo.create({
-        variant,
-        quantity: item.quantity,
-        price: item.price,
-        subtotal,
-      });
-      items.push(orderItem);
+    if (variant.stock < item.quantity) {
+      throw new BadRequestException(`Not enough stock for ${variant.name}`);
     }
 
-    const order = this.orderRepo.create({
-      user,
-      items,
-      total,
-      status: OrderStatus.PENDING,
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    // Registrar salida de stock
+    await this.stockService.create({
+      type: StockMovementType.EXIT,
+      variantId: variant.id,
+      userId: user.id,
+      quantity: item.quantity,
+      reason: 'Venta',
     });
 
-    return this.orderRepo.save(order);
+    const orderItem = this.itemRepo.create({
+      variant,
+      quantity: item.quantity,
+      price: item.price,
+      subtotal,
+    });
+    items.push(orderItem);
   }
+
+  const order = this.orderRepo.create({
+    user,
+    items,
+    total,
+    status: OrderStatus.PENDING,
+  });
+
+  const savedOrder = await this.orderRepo.save(order);
+
+  // 🔥🔥🔥 REGISTRAR EL INGRESO DE DINERO EN LA CAJA
+  const register = await this.cashService.getCurrentRegister();
+  if (!register) {
+    throw new BadRequestException('No hay una caja abierta.');
+  }
+
+  await this.cashService.createMovement({
+    amount: total,
+    type: CashMovementType.INCOME,
+    reason: `Venta - Orden ${savedOrder.id}`,
+    registerId: register.id,
+  });
+
+  return savedOrder;
+}
+
 
   findAll() {
     return this.orderRepo.find({ order: { createdAt: 'DESC' } });

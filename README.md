@@ -48,7 +48,7 @@ Flujo de trabajo
 - Un `User` se registra con un `Role` (rol) determinado: `superAdmin` o `user` (empleado).
 - El rol determina permisos sobre módulos y rutas:
   - `superAdmin`: acceso total a todas las funcionalidades.
-  - `user` (empleado): acceso limitado, sin permiso para métricas financieras ni movimientos de caja (`CashMovement`), ni otras áreas sensibles.
+  - `admin` (empleado): acceso limitado, sin permiso para métricas financieras ni movimientos de caja (`CashMovement`), ni otras áreas sensibles.
 
 ---
 
