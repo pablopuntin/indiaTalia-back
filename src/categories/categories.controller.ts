@@ -1,3 +1,4 @@
+import { AuthGuard } from '@nestjs/passport';
 import {
   Controller,
   Post,
@@ -12,12 +13,22 @@ import { ApiTags, ApiOperation, ApiParam, ApiBody } from '@nestjs/swagger';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
+import { AuthSwagger } from 'src/auth/decorators/auth-swagger.decorator';
+import { UseGuards } from '@nestjs/common';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+
+
 
 @ApiTags('Categories')
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
+  
+   @AuthSwagger()
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('superadmin', 'admin')
   @Post()
   @ApiOperation({ summary: 'Crear una categoría' })
   @ApiBody({ type: CreateCategoryDto })
@@ -52,12 +63,6 @@ export class CategoriesController {
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.categoriesService.remove(id);
   }
-
-  // @Get(':id/brands')
-  // @ApiOperation({ summary: 'Obtener marcas de una categoría' })
-  // findBrands(@Param('id', ParseUUIDPipe) id: string) {
-  //   return this.categoriesService.findBrandsWithProducts(id);
-  // }
 
   //refactor
   @Get(':id/brands')

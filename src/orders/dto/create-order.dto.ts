@@ -2,18 +2,7 @@ import { IsUUID, IsArray, ValidateNested, IsInt, IsNumber } from 'class-validato
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
-// class OrderItemDto {
-//   @IsUUID()
-//   variantId: string;
 
-//   @IsInt()
-//   quantity: number;
-
-//   @IsNumber()
-//   price: number;
-// }
-
-//decoradores swagger
 export class OrderItemDto {
   @ApiProperty({
     description: 'ID de la variante del producto',
@@ -37,17 +26,7 @@ export class OrderItemDto {
   price: number;
 }
 
-// export class CreateOrderDto {
-//   @IsUUID()
-//   userId: string;
 
-//   @IsArray()
-//   @ValidateNested({ each: true })
-//   @Type(() => OrderItemDto)
-//   items: OrderItemDto[];
-// }
-
-//deco
 export class CreateOrderDto {
   @ApiProperty({
     description: 'ID del usuario que genera la orden',

@@ -29,4 +29,5 @@ export class CreateStockMovementDto {
   @IsOptional()
   @IsString()
   reason?: string;
+  
 }

@@ -1,3 +1,5 @@
+//ESTE ORDER YA ABRE CAJA Y HACE EL MOVIMIENTO EN CAJA PARA REGISTRAR EL PAGO Y DESCONTAR STOCK
+//refactor con apertura automatica de caja
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -27,115 +29,85 @@ export class OrdersService {
     private readonly cashService: CashService,
   ) {}
 
-  // async create(dto: CreateOrderDto) {
-  //   const user = await this.userRepo.findOne({ where: { id: dto.userId } });
-  //   if (!user) throw new NotFoundException(`User ${dto.userId} not found`);
-
-  //   const items: OrderItem[] = [];
-  //   let total = 0;
-
-  //   for (const item of dto.items) {
-  //     const variant = await this.variantRepo.findOne({ where: { id: item.variantId } });
-  //     if (!variant) throw new NotFoundException(`Variant ${item.variantId} not found`);
-
-  //     if (variant.stock < item.quantity) {
-  //       throw new BadRequestException(`Not enough stock for ${variant.name}`);
-  //     }
-
-  //     const subtotal = item.price * item.quantity;
-  //     total += subtotal;
-
-  //     // Registrar salida de stock
-  //     await this.stockService.create({
-  //       type: StockMovementType.EXIT,
-  //       variantId: variant.id,
-  //       userId: user.id,
-  //       quantity: item.quantity,
-  //       reason: 'Venta',
-  //     });
-
-  //     const orderItem = this.itemRepo.create({
-  //       variant,
-  //       quantity: item.quantity,
-  //       price: item.price,
-  //       subtotal,
-  //     });
-  //     items.push(orderItem);
-  //   }
-
-  //   const order = this.orderRepo.create({
-  //     user,
-  //     items,
-  //     total,
-  //     status: OrderStatus.PENDING,
-  //   });
-
-  //   return this.orderRepo.save(order);
-  // }
-
-  //integrado a cash
+  // ────────────────────────────────────────────────
+  //  🔥  VENTA INTERNA + APERTURA AUTOMÁTICA DE CAJA
+  // ────────────────────────────────────────────────
   async create(dto: CreateOrderDto) {
-  const user = await this.userRepo.findOne({ where: { id: dto.userId } });
-  if (!user) throw new NotFoundException(`User ${dto.userId} not found`);
+    const user = await this.userRepo.findOne({ where: { id: dto.userId } });
+    if (!user) throw new NotFoundException(`User ${dto.userId} not found`);
 
-  const items: OrderItem[] = [];
-  let total = 0;
+    const items: OrderItem[] = [];
+    let total = 0;
 
-  for (const item of dto.items) {
-    const variant = await this.variantRepo.findOne({ where: { id: item.variantId } });
-    if (!variant) throw new NotFoundException(`Variant ${item.variantId} not found`);
+    // ========================================================
+    //  VALIDAR PRODUCTOS, CREAR ORDER ITEMS Y MOVER STOCK
+    // ========================================================
+    for (const item of dto.items) {
+      const variant = await this.variantRepo.findOne({ where: { id: item.variantId } });
+      if (!variant) throw new NotFoundException(`Variant ${item.variantId} not found`);
 
-    if (variant.stock < item.quantity) {
-      throw new BadRequestException(`Not enough stock for ${variant.name}`);
+      if (variant.stock < item.quantity) {
+        throw new BadRequestException(`Not enough stock for ${variant.name}`);
+      }
+
+      const subtotal = item.price * item.quantity;
+      total += subtotal;
+
+      // Registrar salida de stock
+      await this.stockService.create({
+        type: StockMovementType.EXIT,
+        variantId: variant.id,
+        userId: user.id,
+        quantity: item.quantity,
+        reason: 'Venta',
+      });
+
+      const orderItem = this.itemRepo.create({
+        variant,
+        quantity: item.quantity,
+        price: item.price,
+        subtotal,
+      });
+
+      items.push(orderItem);
     }
 
-    const subtotal = item.price * item.quantity;
-    total += subtotal;
-
-    // Registrar salida de stock
-    await this.stockService.create({
-      type: StockMovementType.EXIT,
-      variantId: variant.id,
-      userId: user.id,
-      quantity: item.quantity,
-      reason: 'Venta',
+    // ========================================================
+    //  CREAR ORDEN
+    // ========================================================
+    const order = this.orderRepo.create({
+      user,
+      items,
+      total,
+      status: OrderStatus.PENDING,
     });
 
-    const orderItem = this.itemRepo.create({
-      variant,
-      quantity: item.quantity,
-      price: item.price,
-      subtotal,
+    const savedOrder = await this.orderRepo.save(order);
+
+    // ========================================================
+    //  🔥 APERTURA AUTOMÁTICA DE CAJA SI NO EXISTE
+    // ========================================================
+    let register = await this.cashService.getCurrentRegister();
+
+    if (!register) {
+      // Si NO hay caja abierta, abrir una automáticamente con $0
+      register = await this.cashService.openRegister(0);
+    }
+
+    // ========================================================
+    //  REGISTRAR INGRESO DE DINERO POR LA VENTA
+    // ========================================================
+    await this.cashService.createMovement({
+      amount: total,
+      type: CashMovementType.INCOME,
+      reason: `Venta - Orden ${savedOrder.id}`,
+      registerId: register.id,
     });
-    items.push(orderItem);
+
+    return savedOrder;
   }
 
-  const order = this.orderRepo.create({
-    user,
-    items,
-    total,
-    status: OrderStatus.PENDING,
-  });
-
-  const savedOrder = await this.orderRepo.save(order);
-
-  // 🔥🔥🔥 REGISTRAR EL INGRESO DE DINERO EN LA CAJA
-  const register = await this.cashService.getCurrentRegister();
-  if (!register) {
-    throw new BadRequestException('No hay una caja abierta.');
-  }
-
-  await this.cashService.createMovement({
-    amount: total,
-    type: CashMovementType.INCOME,
-    reason: `Venta - Orden ${savedOrder.id}`,
-    registerId: register.id,
-  });
-
-  return savedOrder;
-}
-
-
+  // ────────────────────────────────────────────────
   findAll() {
     return this.orderRepo.find({ order: { createdAt: 'DESC' } });
   }

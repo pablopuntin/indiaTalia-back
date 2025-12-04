@@ -35,6 +35,8 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const { email, password } = loginDto;
     const user = await this.usersService.findByEmail(email);
+    console.log("🟦 Usuario encontrado:", user);
+
 
     if (!user)
       throw new BadRequestException('Email o Password inválido');

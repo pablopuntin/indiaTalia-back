@@ -26,11 +26,8 @@ export class UsersService {
   const defaultRole = await this.roleRepository.findOne({ where: { name: 'user' } });
   if (!defaultRole) throw new BadRequestException('Default role "user" not found');
 
-  // Si tiene password → hash
-  let hashedPassword: string | undefined = undefined;
-  if (password) {
-    hashedPassword = await bcrypt.hash(password, 10);
-  }
+let hashedPassword = password; // YA viene hasheada
+
 
   const user = this.userRepository.create({
     firstname,
@@ -50,9 +47,18 @@ export class UsersService {
 
 
 
-  async findByEmail(email: string) {
-    return this.userRepository.findOne({ where: { email } });
-  }
+  // async findByEmail(email: string) {
+  //   return this.userRepository.findOne({ where: { email } });
+  // }
+
+  //refactor
+ async findByEmail(email: string) {
+  return this.userRepository.findOne({
+    where: { email },
+    relations: ['roles'],
+  });
+}
+
 
  async findAll (page: number, limit: number){
   //Parseo page y limit porque llegan com string del front
@@ -220,4 +226,39 @@ async makeAdmin(id: string) {
     const { password, ...safeUser } = updatedUser;
     return safeUser;
   }
+
+  //hasta aca funcionaba bien-cambiar pass de admin
+  async resetPasswordAsSuperadmin(
+  targetUserId: string,
+  newPassword: string,
+  currentUser: any,
+) {
+  const user = await this.userRepository.findOne({
+    where: { id: targetUserId },
+    relations: ['roles'],
+  });
+
+  if (!user) {
+    throw new NotFoundException('User not found');
+  }
+
+  // Helper para roles
+  const hasRole = (u: any, role: string) =>
+    u.roles?.some((r: any) =>
+      typeof r === 'string' ? r === role : r.name === role,
+    );
+
+  const currentIsSuperadmin = hasRole(currentUser, 'superadmin');
+  if (!currentIsSuperadmin) {
+    throw new BadRequestException('Only superadmin can reset passwords');
+  }
+
+  // Hash del nuevo password
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  await this.userRepository.update(user.id, { password: hashedPassword });
+
+  return { message: 'Password reset successfully', id: user.id };
+}
+
 }

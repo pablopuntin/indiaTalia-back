@@ -1,3 +1,55 @@
+// import { NestFactory } from '@nestjs/core';
+// import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+// import { AppModule } from './app.module';
+// import { ValidationPipe } from '@nestjs/common';
+
+// async function bootstrap() {
+//   const app = await NestFactory.create(AppModule);
+
+//   app.enableCors({
+//   origin: [
+//     'http://localhost:3000', // frontend local
+//   ],
+//   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+//   credentials: true
+// });
+
+
+//   app.useGlobalPipes(
+//   new ValidationPipe({
+//     whitelist: true,     // elimina propiedades que no estén en el DTO
+//     forbidNonWhitelisted: false, // no lanza error si llegan propiedades extra
+//     transform: true,     // convierte el body a instancia del DTO
+//   }),
+// );
+
+
+//   const config = new DocumentBuilder()
+//   .setTitle('India Talia API')
+//   .setDescription('API desarrollada con NestJS — autenticación, roles y módulos dinámicos.')
+//   .setVersion('1.0.0')
+//   .addBearerAuth(
+//   {
+//     type: 'http',
+//     scheme: 'bearer',
+//     bearerFormat: 'JWT',
+//     name: 'Authorization',
+//     in: 'header',
+//   },
+//   'JWT-auth' // 👈 Este nombre debe coincidir con el de @ApiBearerAuth('JWT-auth')
+// )
+
+//   .build();
+
+// const document = SwaggerModule.createDocument(app, config);
+// SwaggerModule.setup('api', app, document);
+
+
+//   await app.listen(process.env.PORT ?? 4000);
+// }
+// bootstrap();
+
+//refactor
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -7,43 +59,28 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors({
-  origin: [
-    'http://localhost:3000', // frontend local
-  ],
-  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-  credentials: true
-});
-
+    origin: ['http://localhost:3000'], // frontend local
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+  });
 
   app.useGlobalPipes(
-  new ValidationPipe({
-    whitelist: true,     // elimina propiedades que no estén en el DTO
-    forbidNonWhitelisted: false, // no lanza error si llegan propiedades extra
-    transform: true,     // convierte el body a instancia del DTO
-  }),
-);
-
+    new ValidationPipe({
+      whitelist: true,     // elimina propiedades que no estén en el DTO
+      forbidNonWhitelisted: false, // no lanza error si llegan propiedades extra
+      transform: true,     // convierte el body a instancia del DTO
+    }),
+  );
 
   const config = new DocumentBuilder()
-  .setTitle('India Talia API')
-  .setDescription('API desarrollada con NestJS — autenticación, roles y módulos dinámicos.')
-  .setVersion('1.0.0')
-  .addBearerAuth(
-  {
-    type: 'http',
-    scheme: 'bearer',
-    bearerFormat: 'JWT',
-    name: 'Authorization',
-    in: 'header',
-  },
-  'JWT-auth' // 👈 Este nombre debe coincidir con el de @ApiBearerAuth('JWT-auth')
-)
+    .setTitle('India Talia API')
+    .setDescription('API desarrollada con NestJS — autenticación, roles y módulos dinámicos.')
+    .setVersion('1.0.0')
+    .addBearerAuth() // 👈 usa el esquema por defecto "bearer"
+    .build();
 
-  .build();
-
-const document = SwaggerModule.createDocument(app, config);
-SwaggerModule.setup('api', app, document);
-
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api', app, document);
 
   await app.listen(process.env.PORT ?? 4000);
 }

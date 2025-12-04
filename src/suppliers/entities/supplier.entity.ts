@@ -1,6 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
 import { SupplierProduct } from "./supplier-product.entity";
 import { ApiProperty } from "@nestjs/swagger";
+import { Purchase } from "src/purchase/entities/purchase.entity";
+
 
 @Entity({ name: 'suppliers' })
 export class Supplier {
@@ -36,4 +38,8 @@ taxId?: string; // CUIT/RUT/NIF del proveedor
   // ✅ Un proveedor puede tener muchos registros de productos que ha suministrado
   @OneToMany(() => SupplierProduct, (sp) => sp.supplier)
   suppliedProducts: SupplierProduct[];
+
+  @OneToMany(() => Purchase, (purchase) => purchase.supplier)
+purchases: Purchase[];
+
 }

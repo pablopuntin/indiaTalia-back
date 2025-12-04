@@ -15,12 +15,11 @@ import { SuppliersModule } from './suppliers/suppliers.module';
 import { PriceHistoryModule } from './price-history/price-history.module';
 import { PriceRulesModule } from './price-rules/price-rules.module';
 import { ReportsModule } from './reports/reports.module';
-
-
 import { OrdersModule } from './orders/orders.module';
 import { PaymentsModule } from './payments/payments.module';
 import { CashModule } from './cash/cash.module';
 import { ExpensesModule } from './expenses/expenses.module';
+import { PurchaseModule } from './purchase/purchase.module';
 @Module({
   imports: [
      ConfigModule.forRoot({ isGlobal: true }),
@@ -47,9 +46,11 @@ import { ExpensesModule } from './expenses/expenses.module';
     PaymentsModule,
     CashModule,
     ExpensesModule,
+    PurchaseModule,
   ],
   controllers: [AppController],
 })
 export class AppModule {}import { from } from 'rxjs';
+
 
 

@@ -9,7 +9,8 @@ import { Roles } from 'src/auth/decorators/roles.decorator';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { ParseUUIDPipe } from '@nestjs/common';
 import { User } from './entities/user.entity';
-
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { ApiBody, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('Users') // 👈 Esto hace que Swagger la agrupe
 @Controller('users')
@@ -89,4 +90,33 @@ remove(
 makeAdmin(@Param('id', ParseUUIDPipe) id: string) {
   return this.usersService.makeAdmin(id);
 }
-}
+
+// @Patch('reset-password/:id')
+// @UseGuards(AuthGuard('jwt'), RolesGuard)
+// @Roles('superadmin')
+// async resetPassword(
+//   @Param('id') id: string,
+//   @Body() body: ResetPasswordDto,
+//   @Req() req,
+// ) {
+//   return this.usersService.resetPasswordAsSuperadmin(id, body.newPassword, req.user);
+// }
+
+//refactor
+  @Patch('reset-password/:id')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('superadmin')
+  @ApiBearerAuth() // 🔑 Swagger sabe que necesita token
+  @ApiParam({ name: 'id', type: String })
+  @ApiBody({ type: ResetPasswordDto }) // 📦 Swagger genera input JSON
+  async resetPassword(
+    @Param('id') id: string,
+    @Body() body: ResetPasswordDto,
+    @Req() req,
+  ) {
+    return this.usersService.resetPasswordAsSuperadmin(id, body.newPassword, req.user);
+ 
+  }
+
+
+  }

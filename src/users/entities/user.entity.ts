@@ -5,6 +5,7 @@ import {
   ManyToMany, 
   JoinTable, 
   BeforeInsert ,
+  BeforeUpdate,
   OneToMany,
   DeleteDateColumn
 } from 'typeorm';
@@ -12,6 +13,7 @@ import { Role } from './role.entity';
 import { BadRequestException } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 import { Order } from '../../orders/entities/order.entity';
+import { Purchase } from 'src/purchase/entities/purchase.entity';
 
 @Entity('users')
 export class User {
@@ -95,15 +97,23 @@ export class User {
     order: Order[];
 
   @BeforeInsert()
-  validateAuthFields() {
-    // Si no tiene password ni clerkId → error
-    if (!this.password && !this.clerkId) {
-      throw new BadRequestException('User must have either password or clerkId');
-    }
+@BeforeUpdate()
+validateAuthFields() {
+  if (this.clerkId && this.password) {
+    throw new BadRequestException('User cannot have both password and clerkId');
+  }
 
-    // Si tiene ambos → inconsistencia
-    if (this.password && this.clerkId) {
-      throw new BadRequestException('User cannot have both password and clerkId');
+  // Solo validar este caso si ES UN INSERT
+  if (!this.id) {
+    if (!this.clerkId && !this.password) {
+      throw new BadRequestException('User must have a password for internal auth');
     }
   }
+}
+
+
+
+  @OneToMany(() => Purchase, (purchase) => purchase.user)
+purchases: Purchase[];
+
 }

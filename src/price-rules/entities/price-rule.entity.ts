@@ -78,4 +78,8 @@ export class PriceRule {
   })
   @CreateDateColumn()
   createdAt: Date;
+
+  @Column({ type: 'timestamp', nullable: true })
+appliedAt: Date;
+
 }
