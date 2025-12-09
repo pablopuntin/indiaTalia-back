@@ -205,7 +205,8 @@ src/
     brands/              # brand
     suppliers/           # Supplier
     products/            # ProductBase + ProductVariant + ProductImage
-    cart/                # Cart + CartItem
+    product-image        # porque esta entidad?
+    cart/                # Cart + CartItem //no esta
     orders/              # Order + OrderItem
     payments/            # Payment
     cash/                # CashRegister + CashMovement
@@ -317,7 +318,7 @@ src/
     cart.service.ts
     cart.module.ts
 
-  orders/*
+  orders/
     dto/
       create-order.dto.ts
       update-order.dto.ts
@@ -328,7 +329,7 @@ src/
     orders.service.ts
     orders.module.ts
 
-  payments/*
+  payments/
     dto/
       create-payment.dto.ts
       update-payment.dto.ts
@@ -338,7 +339,7 @@ src/
     payments.service.ts
     payments.module.ts
 
-  cash/*
+  cash/
     dto/
       create-cash-movement.dto.ts
       update-cash-movement.dto.ts
@@ -349,7 +350,7 @@ src/
     cash.service.ts
     cash.module.ts
 
-  expenses/*
+  expenses/
     dto/
       create-fixed-expense.dto.ts
       create-variable-expense.dto.ts

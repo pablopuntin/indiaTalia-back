@@ -183,55 +183,5 @@ export class SuppliersService {
     if (result.affected === 0) throw new NotFoundException(`SupplierProduct ${id} not found`);
   }
 
-  // ======================================
-  //       🔥 COMPRAS A PROVEEDORES
-  // ======================================
-  async createPurchase(dto: CreatePurchaseDto) {
-    const supplier = await this.findOneSupplier(dto.supplierId);
-    const user = await this.userRepo.findOne({ where: { id: dto.userId } });
 
-    if (!user) throw new NotFoundException(`User ${dto.userId} not found`);
-
-    let total = 0;
-
-    for (const item of dto.items) {
-      const variant = await this.variantRepo.findOne({ where: { id: item.variantId } });
-
-      if (!variant) throw new NotFoundException(`Variant ${item.variantId} not found`);
-
-      // calcular costo total
-      const subtotal = item.cost * item.quantity;
-      total += subtotal;
-
-      // registrar entrada de stock
-      await this.stockService.create({
-        variantId: variant.id,
-        quantity: item.quantity,
-        type: StockMovementType.ENTRY,
-        reason: `Compra a proveedor ${supplier.name}`,
-        userId: user.id,
-      });
-    }
-
-    // apertura automática de caja
-    let register = await this.cashService.getCurrentRegister();
-    if (!register) {
-      register = await this.cashService.openRegister(0);
-    }
-
-    // movimiento de caja por COMPRA
-    await this.cashService.createMovement({
-      amount: total,
-      type: CashMovementType.EXPENSE,
-      reason: `Compra a proveedor ${supplier.name}`,
-      registerId: register.id,
-    });
-
-    return {
-      message: 'Compra registrada correctamente',
-      supplier: supplier.name,
-      total,
-      items: dto.items.length,
-    };
-  }
 }
